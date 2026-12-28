@@ -14,11 +14,14 @@ SDK-374_
 
 SDK-356_
 
+SDK-312_
+
 .. _RFEN-175: https://portal.korp.com.br/projetos/c2fe24bf-5393-742e-e371-237e95e9b08f/lista?identificador=RFEN-175
 .. _SDKB-102: https://portal.korp.com.br/projetos/935791cf-dbfc-6432-00ce-8a691531e47f/lista?identificador=SDKB-102
 .. _SDKB-138: https://portal.korp.com.br/projetos/935791cf-dbfc-6432-00ce-8a691531e47f/lista?identificador=SDKB-138
 .. _SDK-374: https://portal.korp.com.br/projetos/17e7c0ff-587f-363e-4791-8b5ca6ffb9ac/lista?identificador=SDK-374
 .. _SDK-356: https://portal.korp.com.br/projetos/17e7c0ff-587f-363e-4791-8b5ca6ffb9ac/lista?identificador=SDK-356
+.. _SDK-312: https://portal.korp.com.br/projetos/17e7c0ff-587f-363e-4791-8b5ca6ffb9ac/lista?identificador=SDK-312
 
 Melhorias
 ---------
@@ -32,6 +35,7 @@ Melhorias
 * Agora é possível adicionar steps customizados ao pipeline de eventos do ServiceBus :ref:`adicionando-step-pipeline-servicebus`.
 * Agora é possível configurar uma entidade para ignorar campos conforme versão da base :ref:`ef-property-versioning`.
 * Agora o ``ModelCacheKey`` padrão do SDK garante que o modelo EF Core seja cacheado corretamente pela versão do banco, removendo a necessidade de implementar um ``ModelCacheKey``.
+* Agora existe um cliente para fazer chamadas aos serviços Delphi do ERP: o ``IErpLegacyApiClientCallNormalizer``, usado com o ``IApiClientCallBuilder``. Ele envia o token com o escopo exigido pelo ERP e preenche os headers ``Usuario`` e ``IdEmpresa`` :ref:`chamando-servicos-delphi`.
 
 Breaking Changes
 ----------------
