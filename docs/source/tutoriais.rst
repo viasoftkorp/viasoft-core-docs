@@ -310,3 +310,53 @@ Para configurar quando os valores de propriedades normalizadas devem ser sobresc
       options.CompanyNormalizerOptions.AlwaysOverrideCompanyValue = false;
       options.CreationAuditOptions.AlwaysOverrideCreationTimeValue = false;
   })
+
+.. _chamando-servicos-delphi:
+
+Chamando serviços do Delphi (ERP)
+---------------------------------
+
+Para chamar os serviços Delphi do ERP (rotas ``Korp/Services/{versão}/<Área>/{DatabaseName}/...``), utilize o ``IApiClientCallBuilder`` com o normalizer ``IErpLegacyApiClientCallNormalizer``. Os dois são registrados pelo ``AddApiClient``.
+
+Ao usar ``WithNormalizer(IErpLegacyApiClientCallNormalizer)``, o cliente faz automaticamente:
+
+- **Headers** ``Usuario`` **e** ``IdEmpresa``: preenchidos com o login do usuário atual e o ``LegacyCompanyId`` da empresa atual.
+- **Token**: obtém um token com o escopo informado em ``WithServiceName`` e o envia no header ``Authorization``. O ERP exige que o escopo seja exatamente o nome do serviço Delphi de destino (no exemplo abaixo, ``KorpCadastrosService``). Sem ``WithServiceName``, a chamada vai sem token e o ERP responde ``401``.
+- **Rota**: substitui ``{0}`` pela versão do ERP (``DesktopDatabaseVersion``) e ``{1}`` pelo nome do banco (``DatabaseName``) do ambiente atual.
+- **Endereço**: sem ``WithAuthority``, a chamada é feita pelo gateway.
+
+.. code-block:: c#
+
+  public class GerarCodigoProdutoErpService : IGerarCodigoProdutoErpService, ITransientDependency
+  {
+      private const string ServicoCadastros = "KorpCadastrosService";
+      private const string Rota = "korp/services/{0}/cadastros/{1}/estoque/GerarCodigoEstoqueAutomatico";
+
+      private readonly IApiClientCallBuilder _apiClientCallBuilder;
+      private readonly IErpLegacyApiClientCallNormalizer _erpLegacyNormalizer;
+
+      public GerarCodigoProdutoErpService(IApiClientCallBuilder apiClientCallBuilder, IErpLegacyApiClientCallNormalizer erpLegacyNormalizer)
+      {
+          _apiClientCallBuilder = apiClientCallBuilder;
+          _erpLegacyNormalizer = erpLegacyNormalizer;
+      }
+
+      public async Task<GerarCodigoProdutoOutput> GerarCodigo(GerarCodigoProdutoInput input)
+      {
+          var callResponse = await _apiClientCallBuilder
+              .WithServiceName(ServicoCadastros)
+              .WithEndpoint(Rota)
+              .WithHttpMethod(HttpMethod.Post)
+              .WithBody(input)
+              .WithNormalizer(_erpLegacyNormalizer)
+              .Build()
+              .CallAsync<GerarCodigoProdutoOutput>();
+
+          return await callResponse.GetResponse();
+      }
+  }
+
+.. note::
+
+  - Os headers ``Usuario`` e ``IdEmpresa`` só são preenchidos quando a chamada não usa ``WithHttpHeaderStrategy``. Ao informar uma strategy própria (por exemplo, para enviar também o header ``Accept``), ela passa a ser responsável por esses dois headers.
+  - Como o normalizer aplica ``string.Format`` na rota, outras chaves na rota precisam ser escapadas (``{{`` e ``}}``).
