@@ -14,11 +14,14 @@ SDK-374_
 
 SDK-356_
 
+SDK-412_
+
 .. _RFEN-175: https://portal.korp.com.br/projetos/c2fe24bf-5393-742e-e371-237e95e9b08f/lista?identificador=RFEN-175
 .. _SDKB-102: https://portal.korp.com.br/projetos/935791cf-dbfc-6432-00ce-8a691531e47f/lista?identificador=SDKB-102
 .. _SDKB-138: https://portal.korp.com.br/projetos/935791cf-dbfc-6432-00ce-8a691531e47f/lista?identificador=SDKB-138
 .. _SDK-374: https://portal.korp.com.br/projetos/17e7c0ff-587f-363e-4791-8b5ca6ffb9ac/lista?identificador=SDK-374
 .. _SDK-356: https://portal.korp.com.br/projetos/17e7c0ff-587f-363e-4791-8b5ca6ffb9ac/lista?identificador=SDK-356
+.. _SDK-412: https://portal.korp.com.br/projetos/17e7c0ff-587f-363e-4791-8b5ca6ffb9ac/lista?identificador=SDK-412
 
 Melhorias
 ---------
@@ -37,9 +40,11 @@ Breaking Changes
 ----------------
 
 * Filtros por TenantId (classes que implementam ``IMustHaveTenant``) e filtros por EnvironmentId (classes que implementam ``IMustHaveEnvironment``) agora avaliam se o schema já está separado por Tenant ou Environment, dessa forma evitando adicionar o WHERE de forma desnecessária (aumentando a performance). Essa breaking change não requer alteração de código.
+* Os métodos do ``IApiClientCallBuilder`` não alteram mais o builder injetado: encadeie as chamadas ou guarde o retorno do primeiro método. Código que já segue esse formato não requer alteração. Veja :ref:`chamadas-em-paralelo`.
 
 Correções
 ---------
 
 * Agora o ``NotificationUpdateId`` é conduzido corretamente para BackgroundJob, portanto enviar notificações pelo ``IPushNotification`` funcionará em jobs
 * Agora a checagem de atributos de ``AmbientData`` considera também atributos configurados em classes e métodos. Ex: se uma classe controller base possui ``[CompanyNotRequired]``, a checagem desse atributo será respeitada em classes derivadas.
+* Agora o ``IApiClientCallBuilder`` pode ser usado em chamadas paralelas (``Task.WhenAll``) sem misturar os dados de uma chamada com os de outra :ref:`chamadas-em-paralelo`.

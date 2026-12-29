@@ -278,6 +278,61 @@ Para utilizar o serializdor ``System.Text.JSON.JsonSerializer`` utilize o métod
         return result;
     }
 
+.. _chamadas-em-paralelo:
+
+Fazendo chamadas HTTP em paralelo
+---------------------------------
+
+O ``IApiClientCallBuilder`` injetado pode ser usado em chamadas paralelas. O primeiro método da montagem (``WithEndpoint``, ``WithServiceName``, etc.) cria um builder exclusivo daquela chamada, e os métodos seguintes continuam nele.
+
+.. code-block:: c#
+
+    public async Task<List<Cliente>> RequisitarClientes(List<Guid> ids)
+    {
+        var clientes = await Task.WhenAll(ids.Select(RequisitarCliente));
+        return clientes.ToList();
+    }
+
+    private Task<Cliente> RequisitarCliente(Guid id)
+    {
+        return _apiClientCallBuilder
+            .WithEndpoint($"/clientes/{id}")
+            .WithServiceName(Endpoints.ServiceName)
+            .WithHttpMethod(HttpMethod.Get)
+            .Build()
+            .ResponseCallAsync<Cliente>();
+    }
+
+Não é necessário criar uma fábrica de builders (como a ``ApiClientCallBuilderFactory``, presente em alguns serviços) para fazer chamadas em paralelo. As que já existem continuam funcionando.
+
+Como o builder injetado não é alterado, encadeie os métodos ou guarde o retorno do primeiro. Para configurar a chamada em partes:
+
+.. code-block:: c#
+
+    var builder = _apiClientCallBuilder
+        .WithEndpoint("/clientes")
+        .WithServiceName(Endpoints.ServiceName)
+        .WithHttpMethod(HttpMethod.Post);
+
+    if (body != null)
+    {
+        builder.WithBody(body);
+    }
+
+    var call = builder.Build();
+
+Não ignore o retorno ao usar o builder injetado, pois os dados informados serão perdidos:
+
+.. code-block:: c#
+
+    // Errado: a chamada é criada sem o endpoint
+    _apiClientCallBuilder.WithEndpoint("/clientes");
+    var call = _apiClientCallBuilder.Build();
+
+.. warning::
+
+    Não troque a empresa atual (``SetCompanyId`` ou ``SetLegacyCompanyId`` do ``IAmbientData``) em tarefas paralelas. O ``IAmbientData`` é compartilhado por todo o escopo, então uma tarefa pode usar a empresa definida por outra. Para processar várias empresas, faça uma por vez ou crie um escopo de injeção de dependência para cada empresa, preenchendo o ``IAmbientData`` de cada um.
+
 .. _adicionando-step-pipeline-servicebus:
 
 Adicionando um step customizado ao pipeline de execução do ServiceBus
