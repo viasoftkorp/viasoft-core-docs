@@ -283,7 +283,7 @@ Para utilizar o serializdor ``System.Text.JSON.JsonSerializer`` utilize o métod
 Fazendo chamadas HTTP em paralelo
 ---------------------------------
 
-O ``IApiClientCallBuilder`` injetado pode ser usado em chamadas paralelas. O primeiro método da montagem (``WithEndpoint``, ``WithServiceName``, etc.) cria um builder exclusivo daquela chamada, e os métodos seguintes continuam nele.
+A partir da versão ``10.0.58`` do ``Viasoft.Core``, o ``IApiClientCallBuilder`` injetado pode ser usado em chamadas paralelas. O primeiro método da montagem (``WithEndpoint``, ``WithServiceName``, etc.) cria um builder exclusivo daquela chamada, e os métodos seguintes continuam nele.
 
 .. code-block:: c#
 
@@ -303,7 +303,7 @@ O ``IApiClientCallBuilder`` injetado pode ser usado em chamadas paralelas. O pri
             .ResponseCallAsync<Cliente>();
     }
 
-Não é necessário criar uma fábrica de builders (como a ``ApiClientCallBuilderFactory``, presente em alguns serviços) para fazer chamadas em paralelo. As que já existem continuam funcionando.
+A partir dessa versão, não é necessário criar uma fábrica de builders (como a ``ApiClientCallBuilderFactory``, presente em alguns serviços) para fazer chamadas em paralelo. As que já existem continuam funcionando.
 
 Como o builder injetado não é alterado, encadeie os métodos ou guarde o retorno do primeiro. Para configurar a chamada em partes:
 

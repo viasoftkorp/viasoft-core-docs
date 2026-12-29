@@ -40,11 +40,11 @@ Breaking Changes
 ----------------
 
 * Filtros por TenantId (classes que implementam ``IMustHaveTenant``) e filtros por EnvironmentId (classes que implementam ``IMustHaveEnvironment``) agora avaliam se o schema já está separado por Tenant ou Environment, dessa forma evitando adicionar o WHERE de forma desnecessária (aumentando a performance). Essa breaking change não requer alteração de código.
-* Os métodos do ``IApiClientCallBuilder`` não alteram mais o builder injetado: encadeie as chamadas ou guarde o retorno do primeiro método. Código que já segue esse formato não requer alteração. Veja :ref:`chamadas-em-paralelo`.
+* A partir da versão ``10.0.58`` do ``Viasoft.Core``, os métodos do ``IApiClientCallBuilder`` não alteram mais o builder injetado: encadeie as chamadas ou guarde o retorno do primeiro método. Código que já segue esse formato não requer alteração. Veja :ref:`chamadas-em-paralelo`.
 
 Correções
 ---------
 
 * Agora o ``NotificationUpdateId`` é conduzido corretamente para BackgroundJob, portanto enviar notificações pelo ``IPushNotification`` funcionará em jobs
 * Agora a checagem de atributos de ``AmbientData`` considera também atributos configurados em classes e métodos. Ex: se uma classe controller base possui ``[CompanyNotRequired]``, a checagem desse atributo será respeitada em classes derivadas.
-* Agora o ``IApiClientCallBuilder`` pode ser usado em chamadas paralelas (``Task.WhenAll``) sem misturar os dados de uma chamada com os de outra :ref:`chamadas-em-paralelo`.
+* A partir da versão ``10.0.58`` do ``Viasoft.Core``, o ``IApiClientCallBuilder`` pode ser usado em chamadas paralelas (``Task.WhenAll``) sem misturar os dados de uma chamada com os de outra :ref:`chamadas-em-paralelo`.
